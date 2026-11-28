@@ -30,4 +30,3 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           android-ndk-version: 27.2.12479018
-          bindings-ref: 5ba9144d9c4b7938b99221bae78193efeb1d8cc1
