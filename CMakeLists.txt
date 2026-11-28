@@ -26,8 +26,7 @@ add_subdirectory(
 
 # Work around fmt 11.0.2 consteval errors with Clang 21.
 file(GLOB FMT_BASE_HEADERS
-    "${CMAKE_BINARY_DIR}/cpm-cache/fmt/*/include/fmt/base.h"
-    "${CMAKE_BINARY_DIR}/_deps/fmt-src/include/fmt/base.h"
+    "${CMAKE_SOURCE_DIR}/cpm-cache/fmt/*/include/fmt/base.h"
 )
 
 if (FMT_BASE_HEADERS)
@@ -46,7 +45,7 @@ if (FMT_BASE_HEADERS)
 
     message(STATUS "Applied fmt Clang 21 compatibility workaround.")
 else()
-    message(WARNING "Could not locate fmt/base.h for compatibility patch.")
+    message(FATAL_ERROR "Could not locate fmt/base.h!")
 endif()
 
 setup_geode_mod(${PROJECT_NAME})
