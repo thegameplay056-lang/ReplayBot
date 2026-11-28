@@ -1,0 +1,10 @@
+{
+  "geode": "4.0.0",
+  "version": "v1.0.0",
+  "id": "dyce.replaybot",
+  "name": "Replay Bot",
+  "developer": "Dyce Stanley",
+  "description": "Instant replay video capture for Geometry Dash. Recording backends are under development.",
+  "repository": "https://github.com/",
+  "dependencies": {}
+}
