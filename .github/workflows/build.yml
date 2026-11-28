@@ -1,3 +1,4 @@
+
 name: Build Replay Bot
 
 on:
@@ -10,9 +11,12 @@ jobs:
   build:
     name: Build Geode mod
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Build mod
         uses: geode-sdk/build-geode-mod@main
+        with:
+          android-ndk-version: 27.2.12479018
