@@ -29,7 +29,6 @@ if (TARGET GeodeBindings)
     set_target_properties(GeodeBindings PROPERTIES
         UNITY_BUILD OFF
     )
-    message(STATUS "Disabled Unity builds for GeodeBindings.")
 else()
     message(FATAL_ERROR "GeodeBindings target was not created!")
 endif()
@@ -60,10 +59,25 @@ endif()
 
 setup_geode_mod(${PROJECT_NAME})
 
-# Re-apply the setting after mod setup.
+# Reapply Unity build setting after Geode mod setup.
 set_target_properties(GeodeBindings PROPERTIES
     UNITY_BUILD OFF
 )
+
+# Fix missing class definitions in generated binding sources.
+set_source_files_properties(
+    "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/source/DynamicObjectAction.cpp"
+    PROPERTIES
+    COMPILE_OPTIONS "-include;Geode/binding/EffectGameObject.hpp"
+)
+
+set_source_files_properties(
+    "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/source/EditorUI.cpp"
+    PROPERTIES
+    COMPILE_OPTIONS "-include;Geode/binding/LevelEditorLayer.hpp"
+)
+
+message(STATUS "Applied generated binding header workarounds.")
 
 get_target_property(REPLAYBOT_UNITY_STATUS GeodeBindings UNITY_BUILD)
 
