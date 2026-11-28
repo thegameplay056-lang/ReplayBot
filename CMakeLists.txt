@@ -24,7 +24,17 @@ add_subdirectory(
     ${CMAKE_CURRENT_BINARY_DIR}/geode
 )
 
-# Work around fmt 11.0.2 consteval errors with Clang 21.
+# Disable Unity compilation for generated Geode bindings.
+if (TARGET GeodeBindings)
+    set_target_properties(GeodeBindings PROPERTIES
+        UNITY_BUILD OFF
+    )
+    message(STATUS "Disabled Unity builds for GeodeBindings.")
+else()
+    message(FATAL_ERROR "GeodeBindings target was not created!")
+endif()
+
+# Work around fmt compatibility.
 file(GLOB FMT_BASE_HEADERS
     "${CMAKE_SOURCE_DIR}/cpm-cache/fmt/*/include/fmt/base.h"
 )
@@ -43,9 +53,18 @@ if (FMT_BASE_HEADERS)
         file(WRITE "${FMT_HEADER}" "${FMT_CONTENT}")
     endforeach()
 
-    message(STATUS "Applied fmt Clang 21 compatibility workaround.")
+    message(STATUS "Applied fmt compatibility workaround.")
 else()
     message(FATAL_ERROR "Could not locate fmt/base.h!")
 endif()
 
 setup_geode_mod(${PROJECT_NAME})
+
+# Re-apply the setting after mod setup.
+set_target_properties(GeodeBindings PROPERTIES
+    UNITY_BUILD OFF
+)
+
+get_target_property(REPLAYBOT_UNITY_STATUS GeodeBindings UNITY_BUILD)
+
+message(STATUS "GeodeBindings Unity build status: ${REPLAYBOT_UNITY_STATUS}")
