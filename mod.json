@@ -1,10 +1,15 @@
+
 {
   "geode": "4.0.0",
-  "version": "v1.0.0",
+  "gd": {
+    "win": "*",
+    "mac": "*",
+    "android": "*"
+  },
   "id": "dyce.replaybot",
   "name": "Replay Bot",
+  "version": "v1.0.0",
   "developer": "Dyce Stanley",
-  "description": "Instant replay video capture for Geometry Dash. Recording backends are under development.",
-  "repository": "https://github.com/",
+  "description": "Automatically records Geometry Dash gameplay and saves the last 120 seconds as a clip.",
   "dependencies": {}
 }
