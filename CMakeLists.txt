@@ -1,8 +1,35 @@
+
 cmake_minimum_required(VERSION 3.21)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+
 project(ReplayBot VERSION 1.0.0)
 
-# The Geode build action / local Geode SDK provides this directory.
-add_subdirectory(geode)
+# Find all source files
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
+    src/*.cpp
+)
 
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
-setup_geode_mod(${PROJECT_NAME} SOURCES ${SOURCES})
+# Create the mod library
+add_library(${PROJECT_NAME} SHARED ${SOURCES})
+
+# Verify that the Geode SDK is installed
+if (NOT DEFINED ENV{GEODE_SDK})
+    message(FATAL_ERROR
+        "Unable to find Geode SDK! Please define GEODE_SDK."
+    )
+endif()
+
+message(STATUS "Found Geode SDK: $ENV{GEODE_SDK}")
+
+# Load the Geode SDK
+add_subdirectory(
+    $ENV{GEODE_SDK}
+    ${CMAKE_CURRENT_BINARY_DIR}/geode
+)
+
+# Configure the Geode mod
+setup_geode_mod(${PROJECT_NAME})
