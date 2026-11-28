@@ -31,38 +31,36 @@ jobs:
         with:
           android-ndk-version: 27.2.12479018
 
-      - name: Diagnose EffectGameObject bindings
+      - name: Diagnose generated bindings
         if: always()
         shell: bash
         run: |
-          echo "===== SEARCHING FOR GENERATED SOURCE ====="
+          echo "===== EDITOR UI SOURCE ====="
 
-          find build -type f \
-            \( -name "DynamicObjectAction.cpp" \
-            -o -name "GeneratedPredeclare.hpp" \
-            -o -name "*EffectGameObject*" \) \
-            -print 2>/dev/null || true
+          find build -type f -name "EditorUI.cpp" -print
 
-          echo "===== DYNAMIC OBJECT ACTION SOURCE ====="
-
-          SOURCE=$(find build -type f -name "DynamicObjectAction.cpp" 2>/dev/null | head -n 1)
+          SOURCE=$(find build -type f -name "EditorUI.cpp" | head -n 1)
 
           if [ -n "$SOURCE" ]; then
-            echo "Found: $SOURCE"
-            sed -n '1,140p' "$SOURCE"
-          else
-            echo "DynamicObjectAction.cpp was not found."
+            sed -n '1,130p' "$SOURCE"
           fi
 
-          echo "===== EFFECTGAMEOBJECT DEFINITIONS ====="
+          echo "===== LEVEL EDITOR LAYER FILES ====="
+
+          find build geode-sdk-clone -type f \
+            -iname "*LevelEditorLayer*" \
+            -print 2>/dev/null || true
+
+          echo "===== LEVEL EDITOR LAYER DEFINITIONS ====="
 
           grep -R -n -E \
-            'class EffectGameObject|struct EffectGameObject' \
+            'class LevelEditorLayer|struct LevelEditorLayer' \
             build/bindings build/geode \
-            2>/dev/null | head -n 100 || true
+            geode-sdk-clone/loader/include \
+            2>/dev/null | head -n 150 || true
 
-          echo "===== AVAILABLE BINDING HEADERS ====="
+          echo "===== GENERATED PREDECLARE ENTRY ====="
 
-          find build/bindings -type f \
-            \( -name "*.hpp" -o -name "*.h" \) \
-            2>/dev/null | head -n 100 || true
+          grep -n -B 5 -A 5 "class LevelEditorLayer;" \
+            build/bindings/bindings/Geode/GeneratedPredeclare.hpp \
+            2>/dev/null || true
