@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.21)
 
 set(CMAKE_CXX_STANDARD 23)
@@ -24,16 +23,15 @@ add_subdirectory(
     ${CMAKE_CURRENT_BINARY_DIR}/geode
 )
 
-# Disable Unity compilation for generated Geode bindings.
-if (TARGET GeodeBindings)
-    set_target_properties(GeodeBindings PROPERTIES
-        UNITY_BUILD OFF
-    )
-else()
+if (NOT TARGET GeodeBindings)
     message(FATAL_ERROR "GeodeBindings target was not created!")
 endif()
 
-# Work around fmt compatibility.
+set_target_properties(GeodeBindings PROPERTIES
+    UNITY_BUILD OFF
+)
+
+# fmt compatibility workaround.
 file(GLOB FMT_BASE_HEADERS
     "${CMAKE_SOURCE_DIR}/cpm-cache/fmt/*/include/fmt/base.h"
 )
@@ -59,26 +57,68 @@ endif()
 
 setup_geode_mod(${PROJECT_NAME})
 
-# Reapply Unity build setting after Geode mod setup.
+# Keep generated bindings out of Unity builds.
 set_target_properties(GeodeBindings PROPERTIES
     UNITY_BUILD OFF
 )
 
-# Fix missing class definitions in generated binding sources.
-set_source_files_properties(
+# Generated binding source files.
+set(DYNAMIC_OBJECT_SOURCE
     "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/source/DynamicObjectAction.cpp"
+)
+
+set(EDITOR_UI_SOURCE
+    "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/source/EditorUI.cpp"
+)
+
+# Generated class definition headers.
+set(EFFECT_GAME_OBJECT_HEADER
+    "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/EffectGameObject.hpp"
+)
+
+set(LEVEL_EDITOR_LAYER_HEADER
+    "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/LevelEditorLayer.hpp"
+)
+
+if (NOT EXISTS "${EFFECT_GAME_OBJECT_HEADER}")
+    message(FATAL_ERROR "EffectGameObject.hpp was not generated!")
+endif()
+
+if (NOT EXISTS "${LEVEL_EDITOR_LAYER_HEADER}")
+    message(FATAL_ERROR "LevelEditorLayer.hpp was not generated!")
+endif()
+
+# Apply source properties in the directory where GeodeBindings was created.
+set_source_files_properties(
+    "${DYNAMIC_OBJECT_SOURCE}"
+    TARGET_DIRECTORY GeodeBindings
     PROPERTIES
-    COMPILE_OPTIONS "-include;Geode/binding/EffectGameObject.hpp"
+    COMPILE_OPTIONS "-include;${EFFECT_GAME_OBJECT_HEADER}"
 )
 
 set_source_files_properties(
-    "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/source/EditorUI.cpp"
+    "${EDITOR_UI_SOURCE}"
+    TARGET_DIRECTORY GeodeBindings
     PROPERTIES
-    COMPILE_OPTIONS "-include;Geode/binding/LevelEditorLayer.hpp"
+    COMPILE_OPTIONS "-include;${LEVEL_EDITOR_LAYER_HEADER}"
 )
 
-message(STATUS "Applied generated binding header workarounds.")
+# Verify that CMake actually registered the options.
+get_source_file_property(
+    DYNAMIC_OBJECT_OPTIONS
+    "${DYNAMIC_OBJECT_SOURCE}"
+    TARGET_DIRECTORY GeodeBindings
+    COMPILE_OPTIONS
+)
 
-get_target_property(REPLAYBOT_UNITY_STATUS GeodeBindings UNITY_BUILD)
+get_source_file_property(
+    EDITOR_UI_OPTIONS
+    "${EDITOR_UI_SOURCE}"
+    TARGET_DIRECTORY GeodeBindings
+    COMPILE_OPTIONS
+)
 
-message(STATUS "GeodeBindings Unity build status: ${REPLAYBOT_UNITY_STATUS}")
+message(STATUS "DynamicObjectAction options: ${DYNAMIC_OBJECT_OPTIONS}")
+message(STATUS "EditorUI options: ${EDITOR_UI_OPTIONS}")
+
+message(STATUS "GeodeBindings Unity build status: OFF")
