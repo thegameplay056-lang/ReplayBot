@@ -16,31 +16,21 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install Clang 19
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang-19 lld-19 llvm-19
-          echo "/usr/lib/llvm-19/bin" >> "$GITHUB_PATH"
-
-      - name: Verify Clang
-        run: |
-          clang --version
-          clang++ --version
-
       - name: Set up Android SDK and NDK
         uses: android-actions/setup-android@v4
         with:
-          packages: ndk;27.2.12479018
+          packages: ndk;29.0.14206865
 
       - name: Verify Android NDK
         run: |
-          test -f /usr/local/lib/android/sdk/ndk/27.2.12479018/build/cmake/android.toolchain.cmake
+          test -f /usr/local/lib/android/sdk/ndk/29.0.14206865/build/cmake/android.toolchain.cmake
+          /usr/local/lib/android/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --version
           ninja --version
 
       - name: Build mod
         uses: geode-sdk/build-geode-mod@main
         with:
-          android-ndk-version: 27.2.12479018
+          android-ndk-version: 29.0.14206865
 
       - name: Diagnose generated bindings
         if: always()
