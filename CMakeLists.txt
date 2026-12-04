@@ -64,6 +64,8 @@ set_target_properties(GeodeBindings PROPERTIES
 # Make Geode constructor macros available to every generated binding.
 target_compile_options(GeodeBindings PRIVATE
     "-include"
+    "vector"
+    "_include"
     "Geode/DefaultInclude.hpp"
 )
 
