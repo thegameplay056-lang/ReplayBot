@@ -109,13 +109,14 @@ if (EXISTS "${EDITOR_UI_SOURCE}" AND
     )
 endif()
 
-# CCMenuItemToggler incomplete-type workaround.
-file(GLOB_RECURSE TOGGLER_SOURCES
-    "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CCMenuItemToggler.cpp"
-)
-
+# Cocos2d sprite header.
 set(CCSPRITE_HEADER
     "$ENV{GEODE_SDK}/loader/include/Geode/cocos/sprite_nodes/CCSprite.h"
+)
+
+# CCMenuItemToggler workaround.
+file(GLOB_RECURSE TOGGLER_SOURCES
+    "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CCMenuItemToggler.cpp"
 )
 
 set(CCMENU_ITEM_HEADER
@@ -134,14 +135,30 @@ if (TOGGLER_SOURCES AND
             COMPILE_OPTIONS
             "-include;${CCSPRITE_HEADER};-include;${CCMENU_ITEM_HEADER}"
         )
+    endforeach()
 
-        message(STATUS
-            "Applied CCMenuItemToggler include workaround."
+    message(STATUS "Applied CCMenuItemToggler include workaround.")
+endif()
+
+# CCMenuItemSpriteExtra workaround.
+file(GLOB_RECURSE SPRITE_EXTRA_SOURCES
+    "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CCMenuItemSpriteExtra.cpp"
+)
+
+if (SPRITE_EXTRA_SOURCES AND EXISTS "${CCSPRITE_HEADER}")
+    foreach(SPRITE_EXTRA_SOURCE IN LISTS SPRITE_EXTRA_SOURCES)
+        set_source_files_properties(
+            "${SPRITE_EXTRA_SOURCE}"
+            TARGET_DIRECTORY GeodeBindings
+            PROPERTIES
+            COMPILE_OPTIONS "-include;${CCSPRITE_HEADER}"
         )
     endforeach()
+
+    message(STATUS "Applied CCMenuItemSpriteExtra include workaround.")
 else()
     message(WARNING
-        "CCMenuItemToggler workaround could not find all required files."
+        "CCMenuItemSpriteExtra workaround could not find its source or CCSprite header."
     )
 endif()
 
