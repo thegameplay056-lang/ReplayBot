@@ -162,6 +162,32 @@ else()
     )
 endif()
 
+# CCTexturePVR missing pixel-format declaration workaround.
+file(GLOB_RECURSE TEXTURE_PVR_SOURCES
+    "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CCTexturePVR.cpp"
+)
+
+set(CC_TEXTURE_2D_HEADER
+    "$ENV{GEODE_SDK}/loader/include/Geode/cocos/textures/CCTexture2D.h"
+)
+
+if (TEXTURE_PVR_SOURCES AND EXISTS "${CC_TEXTURE_2D_HEADER}")
+    foreach(TEXTURE_PVR_SOURCE IN LISTS TEXTURE_PVR_SOURCES)
+        set_source_files_properties(
+            "${TEXTURE_PVR_SOURCE}"
+            TARGET_DIRECTORY GeodeBindings
+            PROPERTIES
+            COMPILE_OPTIONS "-include;${CC_TEXTURE_2D_HEADER}"
+        )
+    endforeach()
+
+    message(STATUS "Applied CCTexturePVR include workaround.")
+else()
+    message(WARNING
+        "CCTexturePVR workaround could not find its source or CCTexture2D header."
+    )
+endif()
+
 get_target_property(REPLAYBOT_UNITY_STATUS
     GeodeBindings UNITY_BUILD
 )
