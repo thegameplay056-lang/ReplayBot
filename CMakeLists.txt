@@ -77,7 +77,7 @@ set(LEVEL_EDITOR_LAYER_HEADER
     "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/LevelEditorLayer.hpp"
 )
 
-# Find actual generated binding source files.
+# Find generated binding source files.
 file(GLOB_RECURSE DYNAMIC_OBJECT_SOURCES
     "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/DynamicObjectAction.cpp"
 )
@@ -86,7 +86,7 @@ file(GLOB_RECURSE EDITOR_UI_SOURCES
     "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/EditorUI.cpp"
 )
 
-# DynamicObjectAction: include the complete EffectGameObject definition.
+# DynamicObjectAction workaround.
 if (DYNAMIC_OBJECT_SOURCES AND EXISTS "${EFFECT_GAME_OBJECT_HEADER}")
     foreach(SOURCE_FILE IN LISTS DYNAMIC_OBJECT_SOURCES)
         set_source_files_properties(
@@ -97,16 +97,10 @@ if (DYNAMIC_OBJECT_SOURCES AND EXISTS "${EFFECT_GAME_OBJECT_HEADER}")
         )
     endforeach()
 
-    message(STATUS
-        "Applied DynamicObjectAction include workaround."
-    )
-else()
-    message(WARNING
-        "DynamicObjectAction workaround could not find its source or header."
-    )
+    message(STATUS "Applied DynamicObjectAction include workaround.")
 endif()
 
-# EditorUI: include the complete LevelEditorLayer definition.
+# EditorUI workaround.
 if (EDITOR_UI_SOURCES AND EXISTS "${LEVEL_EDITOR_LAYER_HEADER}")
     foreach(SOURCE_FILE IN LISTS EDITOR_UI_SOURCES)
         set_source_files_properties(
@@ -167,13 +161,9 @@ if (SPRITE_EXTRA_SOURCES AND EXISTS "${CCSPRITE_HEADER}")
     endforeach()
 
     message(STATUS "Applied CCMenuItemSpriteExtra include workaround.")
-else()
-    message(WARNING
-        "CCMenuItemSpriteExtra workaround could not find its source or CCSprite header."
-    )
 endif()
 
-# CCTexturePVR pixel-format declaration workaround.
+# CCTexturePVR workaround.
 file(GLOB_RECURSE TEXTURE_PVR_SOURCES
     "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CCTexturePVR.cpp"
 )
@@ -193,9 +183,31 @@ if (TEXTURE_PVR_SOURCES AND EXISTS "${CC_TEXTURE_2D_HEADER}")
     endforeach()
 
     message(STATUS "Applied CCTexturePVR include workaround.")
+endif()
+
+# EnterEffectInstance incomplete-type workaround.
+file(GLOB_RECURSE ENTER_EFFECT_SOURCES
+    "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/EnterEffectInstance.cpp"
+)
+
+set(ENTER_EFFECT_ANIM_VALUE_HEADER
+    "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/EnterEffectAnimValue.hpp"
+)
+
+if (ENTER_EFFECT_SOURCES AND EXISTS "${ENTER_EFFECT_ANIM_VALUE_HEADER}")
+    foreach(SOURCE_FILE IN LISTS ENTER_EFFECT_SOURCES)
+        set_source_files_properties(
+            "${SOURCE_FILE}"
+            TARGET_DIRECTORY GeodeBindings
+            PROPERTIES
+            COMPILE_OPTIONS "-include;${ENTER_EFFECT_ANIM_VALUE_HEADER}"
+        )
+    endforeach()
+
+    message(STATUS "Applied EnterEffectInstance include workaround.")
 else()
     message(WARNING
-        "CCTexturePVR workaround could not find its source or header."
+        "EnterEffectInstance workaround could not find its source or EnterEffectAnimValue.hpp."
     )
 endif()
 
