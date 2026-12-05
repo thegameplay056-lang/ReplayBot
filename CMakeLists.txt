@@ -61,15 +61,14 @@ set_target_properties(GeodeBindings PROPERTIES
     UNITY_BUILD OFF
 )
 
-# Make Geode constructor macros available to every generated binding.
+# Make standard vector and Geode constructor macros
+# available before generated binding headers are included.
 target_compile_options(GeodeBindings PRIVATE
-    "-include"
-    "vector"
-    "_include"
-    "Geode/DefaultInclude.hpp"
+    "SHELL:-include vector"
+    "SHELL:-include Geode/DefaultInclude.hpp"
 )
 
-message(STATUS "Applied Geode DefaultInclude.hpp workaround.")
+message(STATUS "Applied Geode include workarounds.")
 
 # Generated binding source files.
 set(DYNAMIC_OBJECT_SOURCE
