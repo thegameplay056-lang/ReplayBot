@@ -56,13 +56,11 @@ endif()
 
 setup_geode_mod(${PROJECT_NAME})
 
-# Keep generated bindings out of Unity builds.
 set_target_properties(GeodeBindings PROPERTIES
     UNITY_BUILD OFF
 )
 
-# Make standard vector and Geode constructor macros
-# available before generated binding headers are included.
+# Standard library and Geode constructor headers.
 target_compile_options(GeodeBindings PRIVATE
     "SHELL:-include vector"
     "SHELL:-include Geode/DefaultInclude.hpp"
@@ -79,7 +77,6 @@ set(EDITOR_UI_SOURCE
     "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/source/EditorUI.cpp"
 )
 
-# Generated class definition headers.
 set(EFFECT_GAME_OBJECT_HEADER
     "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/EffectGameObject.hpp"
 )
@@ -88,6 +85,7 @@ set(LEVEL_EDITOR_LAYER_HEADER
     "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/LevelEditorLayer.hpp"
 )
 
+# DynamicObjectAction workaround.
 if (EXISTS "${DYNAMIC_OBJECT_SOURCE}" AND
     EXISTS "${EFFECT_GAME_OBJECT_HEADER}")
 
@@ -99,6 +97,7 @@ if (EXISTS "${DYNAMIC_OBJECT_SOURCE}" AND
     )
 endif()
 
+# EditorUI workaround.
 if (EXISTS "${EDITOR_UI_SOURCE}" AND
     EXISTS "${LEVEL_EDITOR_LAYER_HEADER}")
 
@@ -107,6 +106,42 @@ if (EXISTS "${EDITOR_UI_SOURCE}" AND
         TARGET_DIRECTORY GeodeBindings
         PROPERTIES
         COMPILE_OPTIONS "-include;${LEVEL_EDITOR_LAYER_HEADER}"
+    )
+endif()
+
+# CCMenuItemToggler incomplete-type workaround.
+file(GLOB_RECURSE TOGGLER_SOURCES
+    "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CCMenuItemToggler.cpp"
+)
+
+set(CCSPRITE_HEADER
+    "$ENV{GEODE_SDK}/loader/include/Geode/cocos/sprite_nodes/CCSprite.h"
+)
+
+set(CCMENU_ITEM_HEADER
+    "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/CCMenuItemSpriteExtra.hpp"
+)
+
+if (TOGGLER_SOURCES AND
+    EXISTS "${CCSPRITE_HEADER}" AND
+    EXISTS "${CCMENU_ITEM_HEADER}")
+
+    foreach(TOGGLER_SOURCE IN LISTS TOGGLER_SOURCES)
+        set_source_files_properties(
+            "${TOGGLER_SOURCE}"
+            TARGET_DIRECTORY GeodeBindings
+            PROPERTIES
+            COMPILE_OPTIONS
+            "-include;${CCSPRITE_HEADER};-include;${CCMENU_ITEM_HEADER}"
+        )
+
+        message(STATUS
+            "Applied CCMenuItemToggler include workaround."
+        )
+    endforeach()
+else()
+    message(WARNING
+        "CCMenuItemToggler workaround could not find all required files."
     )
 endif()
 
