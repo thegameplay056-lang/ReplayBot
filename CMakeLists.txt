@@ -68,15 +68,7 @@ target_compile_options(GeodeBindings PRIVATE
 
 message(STATUS "Applied Geode include workarounds.")
 
-# Generated binding source files.
-set(DYNAMIC_OBJECT_SOURCE
-    "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/source/DynamicObjectAction.cpp"
-)
-
-set(EDITOR_UI_SOURCE
-    "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/source/EditorUI.cpp"
-)
-
+# Generated binding headers.
 set(EFFECT_GAME_OBJECT_HEADER
     "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/EffectGameObject.hpp"
 )
@@ -85,28 +77,47 @@ set(LEVEL_EDITOR_LAYER_HEADER
     "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/LevelEditorLayer.hpp"
 )
 
-# DynamicObjectAction workaround.
-if (EXISTS "${DYNAMIC_OBJECT_SOURCE}" AND
-    EXISTS "${EFFECT_GAME_OBJECT_HEADER}")
+# Find actual generated binding source files.
+file(GLOB_RECURSE DYNAMIC_OBJECT_SOURCES
+    "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/DynamicObjectAction.cpp"
+)
 
-    set_source_files_properties(
-        "${DYNAMIC_OBJECT_SOURCE}"
-        TARGET_DIRECTORY GeodeBindings
-        PROPERTIES
-        COMPILE_OPTIONS "-include;${EFFECT_GAME_OBJECT_HEADER}"
+file(GLOB_RECURSE EDITOR_UI_SOURCES
+    "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/EditorUI.cpp"
+)
+
+# DynamicObjectAction: include the complete EffectGameObject definition.
+if (DYNAMIC_OBJECT_SOURCES AND EXISTS "${EFFECT_GAME_OBJECT_HEADER}")
+    foreach(SOURCE_FILE IN LISTS DYNAMIC_OBJECT_SOURCES)
+        set_source_files_properties(
+            "${SOURCE_FILE}"
+            TARGET_DIRECTORY GeodeBindings
+            PROPERTIES
+            COMPILE_OPTIONS "-include;${EFFECT_GAME_OBJECT_HEADER}"
+        )
+    endforeach()
+
+    message(STATUS
+        "Applied DynamicObjectAction include workaround."
+    )
+else()
+    message(WARNING
+        "DynamicObjectAction workaround could not find its source or header."
     )
 endif()
 
-# EditorUI workaround.
-if (EXISTS "${EDITOR_UI_SOURCE}" AND
-    EXISTS "${LEVEL_EDITOR_LAYER_HEADER}")
+# EditorUI: include the complete LevelEditorLayer definition.
+if (EDITOR_UI_SOURCES AND EXISTS "${LEVEL_EDITOR_LAYER_HEADER}")
+    foreach(SOURCE_FILE IN LISTS EDITOR_UI_SOURCES)
+        set_source_files_properties(
+            "${SOURCE_FILE}"
+            TARGET_DIRECTORY GeodeBindings
+            PROPERTIES
+            COMPILE_OPTIONS "-include;${LEVEL_EDITOR_LAYER_HEADER}"
+        )
+    endforeach()
 
-    set_source_files_properties(
-        "${EDITOR_UI_SOURCE}"
-        TARGET_DIRECTORY GeodeBindings
-        PROPERTIES
-        COMPILE_OPTIONS "-include;${LEVEL_EDITOR_LAYER_HEADER}"
-    )
+    message(STATUS "Applied EditorUI include workaround.")
 endif()
 
 # Cocos2d sprite header.
@@ -127,9 +138,9 @@ if (TOGGLER_SOURCES AND
     EXISTS "${CCSPRITE_HEADER}" AND
     EXISTS "${CCMENU_ITEM_HEADER}")
 
-    foreach(TOGGLER_SOURCE IN LISTS TOGGLER_SOURCES)
+    foreach(SOURCE_FILE IN LISTS TOGGLER_SOURCES)
         set_source_files_properties(
-            "${TOGGLER_SOURCE}"
+            "${SOURCE_FILE}"
             TARGET_DIRECTORY GeodeBindings
             PROPERTIES
             COMPILE_OPTIONS
@@ -146,9 +157,9 @@ file(GLOB_RECURSE SPRITE_EXTRA_SOURCES
 )
 
 if (SPRITE_EXTRA_SOURCES AND EXISTS "${CCSPRITE_HEADER}")
-    foreach(SPRITE_EXTRA_SOURCE IN LISTS SPRITE_EXTRA_SOURCES)
+    foreach(SOURCE_FILE IN LISTS SPRITE_EXTRA_SOURCES)
         set_source_files_properties(
-            "${SPRITE_EXTRA_SOURCE}"
+            "${SOURCE_FILE}"
             TARGET_DIRECTORY GeodeBindings
             PROPERTIES
             COMPILE_OPTIONS "-include;${CCSPRITE_HEADER}"
@@ -162,7 +173,7 @@ else()
     )
 endif()
 
-# CCTexturePVR missing pixel-format declaration workaround.
+# CCTexturePVR pixel-format declaration workaround.
 file(GLOB_RECURSE TEXTURE_PVR_SOURCES
     "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CCTexturePVR.cpp"
 )
@@ -172,9 +183,9 @@ set(CC_TEXTURE_2D_HEADER
 )
 
 if (TEXTURE_PVR_SOURCES AND EXISTS "${CC_TEXTURE_2D_HEADER}")
-    foreach(TEXTURE_PVR_SOURCE IN LISTS TEXTURE_PVR_SOURCES)
+    foreach(SOURCE_FILE IN LISTS TEXTURE_PVR_SOURCES)
         set_source_files_properties(
-            "${TEXTURE_PVR_SOURCE}"
+            "${SOURCE_FILE}"
             TARGET_DIRECTORY GeodeBindings
             PROPERTIES
             COMPILE_OPTIONS "-include;${CC_TEXTURE_2D_HEADER}"
@@ -184,7 +195,7 @@ if (TEXTURE_PVR_SOURCES AND EXISTS "${CC_TEXTURE_2D_HEADER}")
     message(STATUS "Applied CCTexturePVR include workaround.")
 else()
     message(WARNING
-        "CCTexturePVR workaround could not find its source or CCTexture2D header."
+        "CCTexturePVR workaround could not find its source or header."
     )
 endif()
 
