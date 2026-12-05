@@ -11,41 +11,26 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 
-# Find all source files.
 file(GLOB_RECURSE SOURCES
     src/*.cpp
 )
 
-# Create the mod library.
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
-# Find the Geode SDK.
+# Find Geode SDK.
 if(NOT DEFINED ENV{GEODE_SDK})
-    message(FATAL_ERROR
-        "GEODE_SDK environment variable is not set."
-    )
+    message(FATAL_ERROR "GEODE_SDK environment variable is not set.")
 endif()
 
 set(GEODE_SDK "$ENV{GEODE_SDK}")
 
 if(NOT EXISTS "${GEODE_SDK}/CMakeLists.txt")
-    message(FATAL_ERROR
-        "Geode SDK not found at: ${GEODE_SDK}"
-    )
+    message(FATAL_ERROR "Geode SDK not found at: ${GEODE_SDK}")
 endif()
 
 message(STATUS "Using Geode SDK: ${GEODE_SDK}")
 
-# Add the Geode SDK.
 add_subdirectory(${GEODE_SDK} geode)
-
-# Disable Unity builds for generated bindings.
-if(TARGET GeodeBindings)
-    set_target_properties(GeodeBindings PROPERTIES
-        UNITY_BUILD OFF
-    )
-    message(STATUS "Disabled Unity builds for GeodeBindings.")
-endif()
 
 # fmt compatibility workaround.
 file(GLOB_RECURSE FMT_BASE_HEADERS
@@ -65,35 +50,21 @@ foreach(FMT_HEADER IN LISTS FMT_BASE_HEADERS)
     file(WRITE "${FMT_HEADER}" "${FMT_CONTENT}")
 endforeach()
 
-# Configure the Geode mod.
 setup_geode_mod(${PROJECT_NAME})
 
-# Ensure Unity builds remain disabled after setup.
+# Generated binding workarounds.
 if(TARGET GeodeBindings)
+
     set_target_properties(GeodeBindings PROPERTIES
         UNITY_BUILD OFF
     )
 
-    get_target_property(
-        REPLAYBOT_UNITY_STATUS
-        GeodeBindings
-        UNITY_BUILD
-    )
-
-    message(STATUS
-        "GeodeBindings Unity build status: ${REPLAYBOT_UNITY_STATUS}"
-    )
-
-    # Common generated binding include options.
     target_compile_options(GeodeBindings PRIVATE
         "SHELL:-include vector"
         "SHELL:-include Geode/DefaultInclude.hpp"
     )
 
-    # ---------------------------------------------------------
-    # DynamicObjectAction.cpp - EffectGameObject workaround
-    # ---------------------------------------------------------
-
+    # DynamicObjectAction.cpp - EffectGameObject
     file(GLOB_RECURSE DYNAMIC_OBJECT_ACTION_SOURCES
         "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/DynamicObjectAction.cpp"
     )
@@ -102,31 +73,20 @@ if(TARGET GeodeBindings)
         "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/EffectGameObject.hpp"
     )
 
-    if(DYNAMIC_OBJECT_ACTION_SOURCES
-        AND EXISTS "${EFFECT_GAME_OBJECT_HEADER}")
-
+    if(DYNAMIC_OBJECT_ACTION_SOURCES AND EXISTS "${EFFECT_GAME_OBJECT_HEADER}")
         foreach(SOURCE_FILE IN LISTS DYNAMIC_OBJECT_ACTION_SOURCES)
             set_source_files_properties(
                 "${SOURCE_FILE}"
                 TARGET_DIRECTORY GeodeBindings
-                PROPERTIES
-                COMPILE_OPTIONS "-include;${EFFECT_GAME_OBJECT_HEADER}"
+                PROPERTIES COMPILE_OPTIONS "-include;${EFFECT_GAME_OBJECT_HEADER}"
             )
         endforeach()
-
-        message(STATUS
-            "Applied DynamicObjectAction EffectGameObject include workaround."
-        )
+        message(STATUS "Applied DynamicObjectAction workaround.")
     else()
-        message(WARNING
-            "DynamicObjectAction workaround could not find its source or EffectGameObject.hpp."
-        )
+        message(WARNING "DynamicObjectAction workaround could not find its header or source.")
     endif()
 
-    # ---------------------------------------------------------
-    # EditorUI.cpp - LevelEditorLayer workaround
-    # ---------------------------------------------------------
-
+    # EditorUI.cpp - LevelEditorLayer
     file(GLOB_RECURSE EDITOR_UI_SOURCES
         "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/EditorUI.cpp"
     )
@@ -135,32 +95,20 @@ if(TARGET GeodeBindings)
         "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/LevelEditorLayer.hpp"
     )
 
-    if(EDITOR_UI_SOURCES
-        AND EXISTS "${LEVEL_EDITOR_LAYER_HEADER}")
-
+    if(EDITOR_UI_SOURCES AND EXISTS "${LEVEL_EDITOR_LAYER_HEADER}")
         foreach(SOURCE_FILE IN LISTS EDITOR_UI_SOURCES)
             set_source_files_properties(
                 "${SOURCE_FILE}"
                 TARGET_DIRECTORY GeodeBindings
-                PROPERTIES
-                COMPILE_OPTIONS "-include;${LEVEL_EDITOR_LAYER_HEADER}"
+                PROPERTIES COMPILE_OPTIONS "-include;${LEVEL_EDITOR_LAYER_HEADER}"
             )
         endforeach()
-
-        message(STATUS
-            "Applied EditorUI LevelEditorLayer include workaround."
-        )
+        message(STATUS "Applied EditorUI workaround.")
     else()
-        message(WARNING
-            "EditorUI workaround could not find its source or LevelEditorLayer.hpp."
-        )
+        message(WARNING "EditorUI workaround could not find its header or source.")
     endif()
 
-    # ---------------------------------------------------------
-    # CCMenuItemToggler.cpp - CCSprite and
-    # CCMenuItemSpriteExtra workarounds
-    # ---------------------------------------------------------
-
+    # CCMenuItemToggler.cpp - CCSprite and CCMenuItemSpriteExtra
     file(GLOB_RECURSE MENU_ITEM_TOGGLER_SOURCES
         "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CCMenuItemToggler.cpp"
     )
@@ -174,6 +122,7 @@ if(TARGET GeodeBindings)
     )
 
     if(MENU_ITEM_TOGGLER_SOURCES
+        AND EXISTS "${CCSPRITE_HEADER}"
         AND EXISTS "${MENU_ITEM_SPRITE_EXTRA_HEADER}")
 
         foreach(SOURCE_FILE IN LISTS MENU_ITEM_TOGGLER_SOURCES)
@@ -185,82 +134,48 @@ if(TARGET GeodeBindings)
                 "-include;${CCSPRITE_HEADER};-include;${MENU_ITEM_SPRITE_EXTRA_HEADER}"
             )
         endforeach()
-
-        message(STATUS
-            "Applied CCMenuItemToggler include workarounds."
-        )
+        message(STATUS "Applied CCMenuItemToggler workarounds.")
     else()
-        message(WARNING
-            "CCMenuItemToggler workaround could not find its source or CCMenuItemSpriteExtra.hpp."
-        )
+        message(WARNING "CCMenuItemToggler workaround could not find its required files.")
     endif()
 
-    # ---------------------------------------------------------
-    # CCMenuItemSpriteExtra.cpp - CCSprite workaround
-    # ---------------------------------------------------------
-
+    # CCMenuItemSpriteExtra.cpp - CCSprite
     file(GLOB_RECURSE MENU_ITEM_SPRITE_EXTRA_SOURCES
         "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CCMenuItemSpriteExtra.cpp"
     )
 
-    if(MENU_ITEM_SPRITE_EXTRA_SOURCES
-        AND EXISTS "${CCSPRITE_HEADER}")
-
+    if(MENU_ITEM_SPRITE_EXTRA_SOURCES AND EXISTS "${CCSPRITE_HEADER}")
         foreach(SOURCE_FILE IN LISTS MENU_ITEM_SPRITE_EXTRA_SOURCES)
             set_source_files_properties(
                 "${SOURCE_FILE}"
                 TARGET_DIRECTORY GeodeBindings
-                PROPERTIES
-                COMPILE_OPTIONS "-include;${CCSPRITE_HEADER}"
+                PROPERTIES COMPILE_OPTIONS "-include;${CCSPRITE_HEADER}"
             )
         endforeach()
-
-        message(STATUS
-            "Applied CCMenuItemSpriteExtra CCSprite include workaround."
-        )
+        message(STATUS "Applied CCMenuItemSpriteExtra workaround.")
     else()
-        message(WARNING
-            "CCMenuItemSpriteExtra workaround could not find its source or Cocos header."
-        )
+        message(WARNING "CCMenuItemSpriteExtra workaround could not find its source or header.")
     endif()
 
-    # ---------------------------------------------------------
-    # CCTexturePVR.cpp - CCTexture2D workaround
-    # ---------------------------------------------------------
-
+    # CCTexturePVR.cpp - CCTexture2D
     file(GLOB_RECURSE TEXTURE_PVR_SOURCES
         "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CCTexturePVR.cpp"
     )
 
-    set(CC_TEXTURE_2D_HEADER
-        "${GEODE_SDK}/loader/include/Geode/cocos/include/cocos2d.h"
-    )
-
-    if(TEXTURE_PVR_SOURCES
-        AND EXISTS "${CC_TEXTURE_2D_HEADER}")
-
+    if(TEXTURE_PVR_SOURCES AND EXISTS "${CCSPRITE_HEADER}")
         foreach(SOURCE_FILE IN LISTS TEXTURE_PVR_SOURCES)
             set_source_files_properties(
                 "${SOURCE_FILE}"
                 TARGET_DIRECTORY GeodeBindings
-                PROPERTIES
-                COMPILE_OPTIONS "-include;${CC_TEXTURE_2D_HEADER}"
+                PROPERTIES COMPILE_OPTIONS "-include;${CCSPRITE_HEADER}"
             )
         endforeach()
-
-        message(STATUS
-            "Applied CCTexturePVR CCTexture2D include workaround."
-        )
+        message(STATUS "Applied CCTexturePVR workaround.")
     else()
-        message(WARNING
-            "CCTexturePVR workaround could not find its source or Cocos header."
-        )
+        message(WARNING "CCTexturePVR workaround could not find its source or header.")
     endif()
 
-    # ---------------------------------------------------------
-    # EnterEffectInstance.cpp - EnterEffectAnimValue workaround
-    # ---------------------------------------------------------
-
+    # EnterEffectInstance.cpp - EnterEffectAnimValue
     file(GLOB_RECURSE ENTER_EFFECT_SOURCES
         "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/EnterEffectInstance.cpp"
     )
@@ -269,31 +184,20 @@ if(TARGET GeodeBindings)
         "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/EnterEffectAnimValue.hpp"
     )
 
-    if(ENTER_EFFECT_SOURCES
-        AND EXISTS "${ENTER_EFFECT_ANIM_VALUE_HEADER}")
-
+    if(ENTER_EFFECT_SOURCES AND EXISTS "${ENTER_EFFECT_ANIM_VALUE_HEADER}")
         foreach(SOURCE_FILE IN LISTS ENTER_EFFECT_SOURCES)
             set_source_files_properties(
                 "${SOURCE_FILE}"
                 TARGET_DIRECTORY GeodeBindings
-                PROPERTIES
-                COMPILE_OPTIONS "-include;${ENTER_EFFECT_ANIM_VALUE_HEADER}"
+                PROPERTIES COMPILE_OPTIONS "-include;${ENTER_EFFECT_ANIM_VALUE_HEADER}"
             )
         endforeach()
-
-        message(STATUS
-            "Applied EnterEffectInstance include workaround."
-        )
+        message(STATUS "Applied EnterEffectInstance workaround.")
     else()
-        message(WARNING
-            "EnterEffectInstance workaround could not find its source or EnterEffectAnimValue.hpp."
-        )
+        message(WARNING "EnterEffectInstance workaround could not find its source or header.")
     endif()
 
-    # ---------------------------------------------------------
-    # LevelEditorLayer.cpp - GameManager workaround
-    # ---------------------------------------------------------
-
+    # LevelEditorLayer.cpp - GameManager
     file(GLOB_RECURSE LEVEL_EDITOR_LAYER_SOURCES
         "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/LevelEditorLayer.cpp"
     )
@@ -302,29 +206,43 @@ if(TARGET GeodeBindings)
         "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/GameManager.hpp"
     )
 
-    if(LEVEL_EDITOR_LAYER_SOURCES
-        AND EXISTS "${GAME_MANAGER_HEADER}")
-
+    if(LEVEL_EDITOR_LAYER_SOURCES AND EXISTS "${GAME_MANAGER_HEADER}")
         foreach(SOURCE_FILE IN LISTS LEVEL_EDITOR_LAYER_SOURCES)
             set_source_files_properties(
                 "${SOURCE_FILE}"
                 TARGET_DIRECTORY GeodeBindings
-                PROPERTIES
-                COMPILE_OPTIONS "-include;${GAME_MANAGER_HEADER}"
+                PROPERTIES COMPILE_OPTIONS "-include;${GAME_MANAGER_HEADER}"
             )
         endforeach()
+        message(STATUS "Applied LevelEditorLayer GameManager workaround.")
+    else()
+        message(WARNING "LevelEditorLayer workaround could not find its source or header.")
+    endif()
 
-        message(STATUS
-            "Applied LevelEditorLayer GameManager include workaround."
-        )
+    # PlayerObject.cpp - GJBaseGameLayer
+    file(GLOB_RECURSE PLAYER_OBJECT_SOURCES
+        "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/PlayerObject.cpp"
+    )
+
+    set(GJ_BASE_GAME_LAYER_HEADER
+        "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/GJBaseGameLayer.hpp"
+    )
+
+    if(PLAYER_OBJECT_SOURCES AND EXISTS "${GJ_BASE_GAME_LAYER_HEADER}")
+        foreach(SOURCE_FILE IN LISTS PLAYER_OBJECT_SOURCES)
+            set_source_files_properties(
+                "${SOURCE_FILE}"
+                TARGET_DIRECTORY GeodeBindings
+                PROPERTIES COMPILE_OPTIONS "-include;${GJ_BASE_GAME_LAYER_HEADER}"
+            )
+        endforeach()
+        message(STATUS "Applied PlayerObject GJBaseGameLayer workaround.")
     else()
         message(WARNING
-            "LevelEditorLayer workaround could not find its source or GameManager.hpp."
+            "PlayerObject workaround could not find its source or GJBaseGameLayer.hpp."
         )
     endif()
 
 else()
-    message(WARNING
-        "GeodeBindings target was not found."
-    )
+    message(WARNING "GeodeBindings target was not found.")
 endif()
