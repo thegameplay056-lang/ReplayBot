@@ -24,7 +24,9 @@ jobs:
       - name: Verify Android NDK
         run: |
           test -f /usr/local/lib/android/sdk/ndk/29.0.14206865/build/cmake/android.toolchain.cmake
+
           /usr/local/lib/android/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --version
+
           ninja --version
 
       - name: Build mod
@@ -65,3 +67,32 @@ jobs:
           grep -n -B 5 -A 5 "class LevelEditorLayer;" \
             build/bindings/bindings/Geode/GeneratedPredeclare.hpp \
             2>/dev/null || true
+
+      - name: Diagnose DestructorLock compatibility
+        if: always()
+        shell: bash
+        run: |
+          echo "===== XML NODE SOURCE ====="
+
+          find build/_deps/bindings-src -name "xml_node.cpp" -print
+
+          SOURCE=$(find build/_deps/bindings-src -name "xml_node.cpp" | head -n 1)
+
+          if [ -n "$SOURCE" ]; then
+            sed -n '1,100p' "$SOURCE"
+          fi
+
+          echo "===== SDK DESTRUCTORLOCK REFERENCES ====="
+
+          grep -R -n "DestructorLock" \
+            geode-sdk-clone/loader/include \
+            geode-sdk-clone/loader/src \
+            2>/dev/null | head -n 100 || true
+
+          echo "===== BINDINGS CHECKOUT ====="
+
+          git -C build/_deps/bindings-src log -1 --oneline 2>/dev/null || true
+
+          echo "===== GEODE SDK CHECKOUT ====="
+
+          git -C geode-sdk-clone log -1 --oneline 2>/dev/null || true
