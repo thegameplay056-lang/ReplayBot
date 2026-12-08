@@ -84,11 +84,30 @@ if(TARGET GeodeBindings)
     endif()
 
     target_compile_options(GeodeBindings PRIVATE
-        "SHELL:-include vector"
-        "SHELL:-include Geode/DefaultInclude.hpp"
-        "SHELL:-include ${CC_PLATFORM_MACROS_HEADER}"
-        "SHELL:-include ${CCOS2D_AGGREGATE_HEADER}"
+        "-include;vector"
+        "-include;Geode/DefaultInclude.hpp"
+        "-include;${CC_PLATFORM_MACROS_HEADER}"
+        "-include;${CCOS2D_AGGREGATE_HEADER}"
     )
+
+    # TulipHook's AbstractType::from uses a conditional expression containing
+    # sizeof(Type). Both branches are instantiated, which fails for reference
+    # parameters whose class types are only forward-declared in generated bindings.
+    # Use if constexpr so reference types never instantiate sizeof(Type).
+    file(GLOB_RECURSE TULIP_ABSTRACT_TYPE_HEADERS
+        "${CMAKE_BINARY_DIR}/cpm-cache/tuliphook/*/include/tulip/AbstractType.hpp"
+    )
+
+    foreach(TULIP_HEADER IN LISTS TULIP_ABSTRACT_TYPE_HEADERS)
+        file(READ "${TULIP_HEADER}" TULIP_CONTENT)
+        string(REPLACE
+            "type.m_size = std::is_reference_v<Type> ? sizeof(void*) : sizeof(Type);"
+            "if constexpr (std::is_reference_v<Type>) { type.m_size = sizeof(void*); } else { type.m_size = sizeof(Type); }"
+            TULIP_CONTENT
+            "${TULIP_CONTENT}"
+        )
+        file(WRITE "${TULIP_HEADER}" "${TULIP_CONTENT}")
+    endforeach()
 
     # DynamicObjectAction.cpp - EffectGameObject
     file(GLOB_RECURSE DYNAMIC_OBJECT_ACTION_SOURCES
