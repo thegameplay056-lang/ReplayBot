@@ -1,4 +1,3 @@
-
 {
   "geode": "6.1.0",
   "gd": {
@@ -11,5 +10,11 @@
   "version": "v1.0.0",
   "developer": "Dyce Stanley",
   "description": "Automatically records Geometry Dash gameplay and saves the last 120 seconds as a clip.",
-  "dependencies": {}
+  "dependencies": {
+    "eclipse.ffmpeg-api": {
+      "version": ">=v1.2.2",
+      "required": true,
+      "platforms": ["android"]
+    }
+  }
 }
