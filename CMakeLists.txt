@@ -72,7 +72,7 @@ if(TARGET GeodeBindings)
     # Use SDK-relative include names. Absolute Windows paths passed through
     # SHELL: lose their drive separators when parsed by CMake's shell lexer.
     set(CC_PLATFORM_MACROS_HEADER "Geode/cocos/platform/CCPlatformMacros.h")
-    set(CCOS2D_AGGREGATE_HEADER "cocos2d.h")
+    set(CCOS2D_AGGREGATE_HEADER "Geode/cocos/include/cocos2d.h")
 
     set(GEODE_LOADER_INCLUDE_DIR "${GEODE_SDK}/loader/include")
     if(NOT EXISTS "${GEODE_LOADER_INCLUDE_DIR}/${CC_PLATFORM_MACROS_HEADER}")
