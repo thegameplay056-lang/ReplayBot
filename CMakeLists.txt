@@ -73,6 +73,26 @@ if(TARGET GeodeBindings)
         "SHELL:-include ${CC_PLATFORM_MACROS_HEADER}"
     )
 
+    # CCApplicationProtocol.cpp - ccLanguageType
+    # This generated source includes the platform protocol before the Cocos
+    # aggregate header that declares ccLanguageType and kLanguageEnglish.
+    file(GLOB_RECURSE CC_APPLICATION_PROTOCOL_SOURCES
+        "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/source/CCApplicationProtocol.cpp"
+    )
+
+    if(CC_APPLICATION_PROTOCOL_SOURCES AND EXISTS "${CCSPRITE_HEADER}")
+        foreach(SOURCE_FILE IN LISTS CC_APPLICATION_PROTOCOL_SOURCES)
+            set_source_files_properties(
+                "${SOURCE_FILE}"
+                TARGET_DIRECTORY GeodeBindings
+                PROPERTIES COMPILE_OPTIONS "-include;${CCSPRITE_HEADER}"
+            )
+        endforeach()
+        message(STATUS "Applied CCApplicationProtocol Cocos declarations workaround.")
+    else()
+        message(WARNING "CCApplicationProtocol workaround could not find its generated source or cocos2d.h.")
+    endif()
+
     # DynamicObjectAction.cpp - EffectGameObject
     file(GLOB_RECURSE DYNAMIC_OBJECT_ACTION_SOURCES
         "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/DynamicObjectAction.cpp"
