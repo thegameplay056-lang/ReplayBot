@@ -84,10 +84,10 @@ if(TARGET GeodeBindings)
     endif()
 
     target_compile_options(GeodeBindings PRIVATE
-        "-include;vector"
-        "-include;Geode/DefaultInclude.hpp"
-        "-include;${CC_PLATFORM_MACROS_HEADER}"
-        "-include;${CCOS2D_AGGREGATE_HEADER}"
+        -include vector
+        -include "${GEODE_SDK}/loader/include/Geode/DefaultInclude.hpp"
+        -include "${CC_PLATFORM_MACROS_HEADER}"
+        -include "${CCOS2D_AGGREGATE_HEADER}"
     )
 
     # TulipHook's AbstractType::from uses a conditional expression containing
