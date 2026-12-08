@@ -360,6 +360,29 @@ if(TARGET GeodeBindings)
         message(WARNING "xml_node DestructorLock workaround could not find its source or header.")
     endif()
 
+
+    # CharacterColorPage.cpp - CharacterColorDelegate
+    file(GLOB_RECURSE CHARACTER_COLOR_PAGE_SOURCES
+        "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CharacterColorPage.cpp"
+    )
+
+    set(CHARACTER_COLOR_DELEGATE_HEADER
+        "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/CharacterColorDelegate.hpp"
+    )
+
+    if(CHARACTER_COLOR_PAGE_SOURCES AND EXISTS "${CHARACTER_COLOR_DELEGATE_HEADER}")
+        foreach(SOURCE_FILE IN LISTS CHARACTER_COLOR_PAGE_SOURCES)
+            set_source_files_properties(
+                "${SOURCE_FILE}"
+                TARGET_DIRECTORY GeodeBindings
+                PROPERTIES COMPILE_OPTIONS "-include;${CHARACTER_COLOR_DELEGATE_HEADER}"
+            )
+        endforeach()
+        message(STATUS "Applied CharacterColorPage CharacterColorDelegate workaround.")
+    else()
+        message(WARNING "CharacterColorPage workaround could not find its source or header.")
+    endif()
+
 else()
     message(WARNING "GeodeBindings target was not found.")
 endif()
