@@ -74,12 +74,15 @@ if(TARGET GeodeBindings)
     set(CC_PLATFORM_MACROS_HEADER "Geode/cocos/platform/CCPlatformMacros.h")
     set(CCOS2D_AGGREGATE_HEADER "cocos2d.h")
 
-    if(NOT EXISTS "${CC_PLATFORM_MACROS_HEADER}")
-        message(FATAL_ERROR "Missing Cocos platform macro header: ${CC_PLATFORM_MACROS_HEADER}")
+    set(GEODE_LOADER_INCLUDE_DIR "${GEODE_SDK}/loader/include")
+    if(NOT EXISTS "${GEODE_LOADER_INCLUDE_DIR}/${CC_PLATFORM_MACROS_HEADER}")
+        message(FATAL_ERROR "Missing Cocos platform macro header: ${GEODE_LOADER_INCLUDE_DIR}/${CC_PLATFORM_MACROS_HEADER}")
     endif()
-    if(NOT EXISTS "${CCOS2D_AGGREGATE_HEADER}")
-        message(FATAL_ERROR "Missing Cocos aggregate header: ${CCOS2D_AGGREGATE_HEADER}")
+    if(NOT EXISTS "${GEODE_LOADER_INCLUDE_DIR}/${CCOS2D_AGGREGATE_HEADER}")
+        message(FATAL_ERROR "Missing Cocos aggregate header: ${GEODE_LOADER_INCLUDE_DIR}/${CCOS2D_AGGREGATE_HEADER}")
     endif()
+
+    target_include_directories(GeodeBindings PRIVATE "${GEODE_LOADER_INCLUDE_DIR}")
 
     # SHELL: preserves each -include/header pair; CMake otherwise de-duplicates
     # repeated -include flags and accidentally passes later headers as source files.
