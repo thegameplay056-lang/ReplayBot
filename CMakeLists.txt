@@ -244,6 +244,29 @@ if(TARGET GeodeBindings)
     endif()
 
 
+    # CCApplicationProtocol.cpp - Cocos namespace and export macros
+    # This header defines NS_CC_BEGIN/END, CC_DLL, and GEODE_FRIEND_MODIFY.
+    file(GLOB_RECURSE CC_APPLICATION_PROTOCOL_SOURCES
+        "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/Geode/source/CCApplicationProtocol.cpp"
+    )
+
+    set(CC_PLATFORM_MACROS_HEADER
+        "${GEODE_SDK}/loader/include/Geode/cocos/platform/CCPlatformMacros.h"
+    )
+
+    if(CC_APPLICATION_PROTOCOL_SOURCES AND EXISTS "${CC_PLATFORM_MACROS_HEADER}")
+        foreach(SOURCE_FILE IN LISTS CC_APPLICATION_PROTOCOL_SOURCES)
+            set_source_files_properties(
+                "${SOURCE_FILE}"
+                TARGET_DIRECTORY GeodeBindings
+                PROPERTIES COMPILE_OPTIONS "-include;${CC_PLATFORM_MACROS_HEADER}"
+            )
+        endforeach()
+        message(STATUS "Applied CCApplicationProtocol Cocos macro workaround.")
+    else()
+        message(WARNING "CCApplicationProtocol workaround could not find its source or header.")
+    endif()
+
     # xml_node.cpp - DestructorLock declaration
     # The generated bindings call geode::DestructorLock, which is declared in CCObject.h.
     # Force-include that declaration for this generated source file.
