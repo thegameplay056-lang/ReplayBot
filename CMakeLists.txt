@@ -59,9 +59,18 @@ if(TARGET GeodeBindings)
         UNITY_BUILD OFF
     )
 
+    set(CC_PLATFORM_MACROS_HEADER
+        "${GEODE_SDK}/loader/include/Geode/cocos/platform/CCPlatformMacros.h"
+    )
+
+    if(NOT EXISTS "${CC_PLATFORM_MACROS_HEADER}")
+        message(FATAL_ERROR "Missing Cocos platform macro header: ${CC_PLATFORM_MACROS_HEADER}")
+    endif()
+
     target_compile_options(GeodeBindings PRIVATE
         "SHELL:-include vector"
         "SHELL:-include Geode/DefaultInclude.hpp"
+        "SHELL:-include ${CC_PLATFORM_MACROS_HEADER}"
     )
 
     # DynamicObjectAction.cpp - EffectGameObject
@@ -243,28 +252,6 @@ if(TARGET GeodeBindings)
         )
     endif()
 
-
-    # CCApplicationProtocol.cpp - Cocos namespace and export macros
-    # This generated source is emitted into the build/bindings tree, not the
-    # bindings dependency's inline source tree.
-    set(CC_APPLICATION_PROTOCOL_SOURCE
-        "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/source/CCApplicationProtocol.cpp"
-    )
-
-    set(CC_PLATFORM_MACROS_HEADER
-        "${GEODE_SDK}/loader/include/Geode/cocos/platform/CCPlatformMacros.h"
-    )
-
-    if(EXISTS "${CC_APPLICATION_PROTOCOL_SOURCE}" AND EXISTS "${CC_PLATFORM_MACROS_HEADER}")
-        set_source_files_properties(
-            "${CC_APPLICATION_PROTOCOL_SOURCE}"
-            TARGET_DIRECTORY GeodeBindings
-            PROPERTIES COMPILE_OPTIONS "-include;${CC_PLATFORM_MACROS_HEADER}"
-        )
-        message(STATUS "Applied CCApplicationProtocol Cocos macro workaround.")
-    else()
-        message(WARNING "CCApplicationProtocol workaround could not find its generated source or header.")
-    endif()
 
     # xml_node.cpp - DestructorLock declaration
     # The generated bindings call geode::DestructorLock, which is declared in CCObject.h.
