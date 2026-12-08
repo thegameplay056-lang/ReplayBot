@@ -134,6 +134,28 @@ if(TARGET GeodeBindings)
         message(WARNING "DynamicObjectAction workaround could not find its header or source.")
     endif()
 
+    # AchievementNotifier.cpp - AchievementBar
+    file(GLOB_RECURSE ACHIEVEMENT_NOTIFIER_SOURCES
+        "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/AchievementNotifier.cpp"
+    )
+
+    set(ACHIEVEMENT_BAR_HEADER
+        "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/AchievementBar.hpp"
+    )
+
+    if(ACHIEVEMENT_NOTIFIER_SOURCES AND EXISTS "${ACHIEVEMENT_BAR_HEADER}")
+        foreach(SOURCE_FILE IN LISTS ACHIEVEMENT_NOTIFIER_SOURCES)
+            set_source_files_properties(
+                "${SOURCE_FILE}"
+                TARGET_DIRECTORY GeodeBindings
+                PROPERTIES COMPILE_OPTIONS "-include;${ACHIEVEMENT_BAR_HEADER}"
+            )
+        endforeach()
+        message(STATUS "Applied AchievementNotifier AchievementBar workaround.")
+    else()
+        message(WARNING "AchievementNotifier workaround could not find its source or header.")
+    endif()
+
     # EditorUI.cpp - LevelEditorLayer
     file(GLOB_RECURSE EDITOR_UI_SOURCES
         "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/EditorUI.cpp"
