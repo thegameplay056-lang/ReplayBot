@@ -383,6 +383,29 @@ if(TARGET GeodeBindings)
         message(WARNING "CharacterColorPage workaround could not find its source or header.")
     endif()
 
+
+    # ColorAction.cpp - CAState
+    file(GLOB_RECURSE COLOR_ACTION_SOURCES
+        "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/ColorAction.cpp"
+    )
+
+    set(CA_STATE_HEADER
+        "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/CAState.hpp"
+    )
+
+    if(COLOR_ACTION_SOURCES AND EXISTS "${CA_STATE_HEADER}")
+        foreach(SOURCE_FILE IN LISTS COLOR_ACTION_SOURCES)
+            set_source_files_properties(
+                "${SOURCE_FILE}"
+                TARGET_DIRECTORY GeodeBindings
+                PROPERTIES COMPILE_OPTIONS "-include;${CA_STATE_HEADER}"
+            )
+        endforeach()
+        message(STATUS "Applied ColorAction CAState workaround.")
+    else()
+        message(WARNING "ColorAction workaround could not find its source or header.")
+    endif()
+
 else()
     message(WARNING "GeodeBindings target was not found.")
 endif()
