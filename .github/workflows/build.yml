@@ -41,6 +41,14 @@ jobs:
         with:
           android-ndk-version: 29.0.14206865
 
+      - name: Upload ReplayBot package
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReplayBot-Android64
+          path: build/dyce.replaybot.geode
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Diagnose generated bindings
         if: always()
         shell: bash
