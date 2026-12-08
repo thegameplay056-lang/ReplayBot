@@ -69,12 +69,10 @@ if(TARGET GeodeBindings)
         UNITY_BUILD OFF
     )
 
-    set(CC_PLATFORM_MACROS_HEADER
-        "${GEODE_SDK}/loader/include/Geode/cocos/platform/CCPlatformMacros.h"
-    )
-    set(CCOS2D_AGGREGATE_HEADER
-        "${GEODE_SDK}/loader/include/Geode/cocos/include/cocos2d.h"
-    )
+    # Use SDK-relative include names. Absolute Windows paths passed through
+    # SHELL: lose their drive separators when parsed by CMake's shell lexer.
+    set(CC_PLATFORM_MACROS_HEADER "Geode/cocos/platform/CCPlatformMacros.h")
+    set(CCOS2D_AGGREGATE_HEADER "cocos2d.h")
 
     if(NOT EXISTS "${CC_PLATFORM_MACROS_HEADER}")
         message(FATAL_ERROR "Missing Cocos platform macro header: ${CC_PLATFORM_MACROS_HEADER}")
@@ -87,7 +85,7 @@ if(TARGET GeodeBindings)
     # repeated -include flags and accidentally passes later headers as source files.
     target_compile_options(GeodeBindings PRIVATE
         "SHELL:-include vector"
-        "SHELL:-include ${GEODE_SDK}/loader/include/Geode/DefaultInclude.hpp"
+        "SHELL:-include Geode/DefaultInclude.hpp"
         "SHELL:-include ${CC_PLATFORM_MACROS_HEADER}"
         "SHELL:-include ${CCOS2D_AGGREGATE_HEADER}"
     )
@@ -97,7 +95,7 @@ if(TARGET GeodeBindings)
     # parameters whose class types are only forward-declared in generated bindings.
     # Use if constexpr so reference types never instantiate sizeof(Type).
     file(GLOB_RECURSE TULIP_ABSTRACT_TYPE_HEADERS
-        "${CMAKE_BINARY_DIR}/cpm-cache/tuliphook/*/include/tulip/AbstractType.hpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/cpm-cache/tuliphook/*/include/tulip/AbstractType.hpp"
     )
 
     foreach(TULIP_HEADER IN LISTS TULIP_ABSTRACT_TYPE_HEADERS)
