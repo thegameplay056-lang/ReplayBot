@@ -50,7 +50,17 @@ foreach(FMT_HEADER IN LISTS FMT_BASE_HEADERS)
     file(WRITE "${FMT_HEADER}" "${FMT_CONTENT}")
 endforeach()
 
-setup_geode_mod(${PROJECT_NAME})
+# ReplayBot API is built as a separate Geode mod. Its public header is
+# checked out beside this repository by the CI workflow.
+set(REPLAYBOT_API_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/ReplayBot-API/include")
+if(NOT EXISTS "${REPLAYBOT_API_INCLUDE_DIR}/ReplayBotAPI.hpp")
+    message(FATAL_ERROR "ReplayBot API headers were not checked out.")
+endif()
+
+target_include_directories(${PROJECT_NAME} PRIVATE "${REPLAYBOT_API_INCLUDE_DIR}")
+
+# Tell Geode CLI that the API dependency is supplied externally during this build.
+setup_geode_mod(${PROJECT_NAME} EXTERNALS "dyce.replaybot-api:v0.1.0")
 
 # Generated binding workarounds.
 if(TARGET GeodeBindings)
