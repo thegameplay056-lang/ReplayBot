@@ -1,5 +1,5 @@
 #include <Geode/Geode.hpp>
-#include <dyce.replaybot-api/include/ReplayBotAPI.hpp>
+#include <ReplayBotAPI.hpp>
 
 using namespace geode::prelude;
 
