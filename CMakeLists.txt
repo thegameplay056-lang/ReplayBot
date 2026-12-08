@@ -425,6 +425,25 @@ if(TARGET GeodeBindings)
         message(WARNING "ColorSelectPopup workaround could not find its source or header.")
     endif()
 
+
+    # CreateParticlePopup.cpp - CCMenuItemSpriteExtra
+    file(GLOB_RECURSE CREATE_PARTICLE_POPUP_SOURCES
+        "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CreateParticlePopup.cpp"
+    )
+
+    if(CREATE_PARTICLE_POPUP_SOURCES AND EXISTS "${MENU_ITEM_SPRITE_EXTRA_HEADER}")
+        foreach(SOURCE_FILE IN LISTS CREATE_PARTICLE_POPUP_SOURCES)
+            set_source_files_properties(
+                "${SOURCE_FILE}"
+                TARGET_DIRECTORY GeodeBindings
+                PROPERTIES COMPILE_OPTIONS "-include;${MENU_ITEM_SPRITE_EXTRA_HEADER}"
+            )
+        endforeach()
+        message(STATUS "Applied CreateParticlePopup CCMenuItemSpriteExtra workaround.")
+    else()
+        message(WARNING "CreateParticlePopup workaround could not find its source or header.")
+    endif()
+
 else()
     message(WARNING "GeodeBindings target was not found.")
 endif()
