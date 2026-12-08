@@ -1,4 +1,3 @@
-
 name: Build Replay Bot
 
 on:
@@ -9,11 +8,25 @@ on:
 
 jobs:
   build:
-    name: Build Geode mod
-    runs-on: ubuntu-latest
+    name: Build ${{ matrix.config.name }}
+    runs-on: ${{ matrix.config.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - name: Windows
+            os: windows-latest
+            target: Win64
+          - name: macOS
+            os: macos-latest
+            target: MacOS
+          - name: Android 64-bit
+            os: ubuntu-latest
+            target: Android64
+            android-ndk-version: 29.0.14206865
 
     steps:
-      - name: Check out repository
+      - name: Check out ReplayBot
         uses: actions/checkout@v4
 
       - name: Check out ReplayBot API headers
@@ -23,91 +36,27 @@ jobs:
           ref: main
           path: ReplayBot-API
 
-      - name: Set up Android SDK and NDK
-        uses: android-actions/setup-android@v4
-        with:
-          packages: ndk;29.0.14206865
-
-      - name: Verify Android NDK
-        run: |
-          test -f /usr/local/lib/android/sdk/ndk/29.0.14206865/build/cmake/android.toolchain.cmake
-
-          /usr/local/lib/android/sdk/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --version
-
-          ninja --version
-
-      - name: Build mod
+      - name: Build Geode mod
         uses: geode-sdk/build-geode-mod@main
         with:
-          android-ndk-version: 29.0.14206865
+          combine: true
+          target: ${{ matrix.config.target }}
+          android-ndk-version: ${{ matrix.config.android-ndk-version }}
 
-      - name: Upload ReplayBot package
+  package:
+    name: Combine platform builds
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Combine Geode packages
+        id: combine
+        uses: geode-sdk/build-geode-mod/combine@main
+
+      - name: Upload combined ReplayBot package
         uses: actions/upload-artifact@v4
         with:
-          name: ReplayBot-Android64
-          path: build/dyce.replaybot.geode
+          name: ReplayBot-packages
+          path: ${{ steps.combine.outputs.build-output }}/*.geode
           if-no-files-found: error
           retention-days: 30
-
-      - name: Diagnose generated bindings
-        if: always()
-        shell: bash
-        run: |
-          echo "===== EDITOR UI SOURCE ====="
-
-          find build -type f -name "EditorUI.cpp" -print
-
-          SOURCE=$(find build -type f -name "EditorUI.cpp" | head -n 1)
-
-          if [ -n "$SOURCE" ]; then
-            sed -n '1,130p' "$SOURCE"
-          fi
-
-          echo "===== LEVEL EDITOR LAYER FILES ====="
-
-          find build geode-sdk-clone -type f \
-            -iname "*LevelEditorLayer*" \
-            -print 2>/dev/null || true
-
-          echo "===== LEVEL EDITOR LAYER DEFINITIONS ====="
-
-          grep -R -n -E \
-            'class LevelEditorLayer|struct LevelEditorLayer' \
-            build/bindings build/geode \
-            geode-sdk-clone/loader/include \
-            2>/dev/null | head -n 150 || true
-
-          echo "===== GENERATED PREDECLARE ENTRY ====="
-
-          grep -n -B 5 -A 5 "class LevelEditorLayer;" \
-            build/bindings/bindings/Geode/GeneratedPredeclare.hpp \
-            2>/dev/null || true
-
-      - name: Diagnose DestructorLock compatibility
-        if: always()
-        shell: bash
-        run: |
-          echo "===== XML NODE SOURCE ====="
-
-          find build/_deps/bindings-src -name "xml_node.cpp" -print
-
-          SOURCE=$(find build/_deps/bindings-src -name "xml_node.cpp" | head -n 1)
-
-          if [ -n "$SOURCE" ]; then
-            sed -n '1,100p' "$SOURCE"
-          fi
-
-          echo "===== SDK DESTRUCTORLOCK REFERENCES ====="
-
-          grep -R -n "DestructorLock" \
-            geode-sdk-clone/loader/include \
-            geode-sdk-clone/loader/src \
-            2>/dev/null | head -n 100 || true
-
-          echo "===== BINDINGS CHECKOUT ====="
-
-          git -C build/_deps/bindings-src log -1 --oneline 2>/dev/null || true
-
-          echo "===== GEODE SDK CHECKOUT ====="
-
-          git -C geode-sdk-clone log -1 --oneline 2>/dev/null || true
