@@ -406,6 +406,25 @@ if(TARGET GeodeBindings)
         message(WARNING "ColorAction workaround could not find its source or header.")
     endif()
 
+
+    # ColorSelectPopup.cpp - EffectGameObject
+    file(GLOB_RECURSE COLOR_SELECT_POPUP_SOURCES
+        "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/ColorSelectPopup.cpp"
+    )
+
+    if(COLOR_SELECT_POPUP_SOURCES AND EXISTS "${EFFECT_GAME_OBJECT_HEADER}")
+        foreach(SOURCE_FILE IN LISTS COLOR_SELECT_POPUP_SOURCES)
+            set_source_files_properties(
+                "${SOURCE_FILE}"
+                TARGET_DIRECTORY GeodeBindings
+                PROPERTIES COMPILE_OPTIONS "-include;${EFFECT_GAME_OBJECT_HEADER}"
+            )
+        endforeach()
+        message(STATUS "Applied ColorSelectPopup EffectGameObject workaround.")
+    else()
+        message(WARNING "ColorSelectPopup workaround could not find its source or header.")
+    endif()
+
 else()
     message(WARNING "GeodeBindings target was not found.")
 endif()
