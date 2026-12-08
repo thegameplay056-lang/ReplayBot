@@ -243,6 +243,31 @@ if(TARGET GeodeBindings)
         )
     endif()
 
+
+    # xml_node.cpp - DestructorLock declaration
+    # The generated bindings call geode::DestructorLock, which is declared in CCObject.h.
+    # Force-include that declaration for this generated source file.
+    file(GLOB_RECURSE XML_NODE_SOURCES
+        "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/xml_node.cpp"
+    )
+
+    set(DESTRUCTOR_LOCK_HEADER
+        "${GEODE_SDK}/loader/include/Geode/cocos/cocoa/CCObject.h"
+    )
+
+    if(XML_NODE_SOURCES AND EXISTS "${DESTRUCTOR_LOCK_HEADER}")
+        foreach(SOURCE_FILE IN LISTS XML_NODE_SOURCES)
+            set_source_files_properties(
+                "${SOURCE_FILE}"
+                TARGET_DIRECTORY GeodeBindings
+                PROPERTIES COMPILE_OPTIONS "-include;${DESTRUCTOR_LOCK_HEADER}"
+            )
+        endforeach()
+        message(STATUS "Applied xml_node DestructorLock workaround.")
+    else()
+        message(WARNING "xml_node DestructorLock workaround could not find its source or header.")
+    endif()
+
 else()
     message(WARNING "GeodeBindings target was not found.")
 endif()
