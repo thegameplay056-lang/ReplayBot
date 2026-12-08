@@ -14,7 +14,13 @@
     "eclipse.ffmpeg-api": {
       "version": ">=v1.2.2",
       "required": true,
-      "platforms": ["android"]
+      "platforms": [
+        "android"
+      ]
+    },
+    "dyce.replaybot-api": {
+      "version": ">=v0.1.0",
+      "required": true
     }
   }
 }
