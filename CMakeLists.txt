@@ -134,6 +134,28 @@ if(TARGET GeodeBindings)
         message(WARNING "DynamicObjectAction workaround could not find its header or source.")
     endif()
 
+    # CCTextInputNode.cpp - CCTextInputMenu
+    file(GLOB_RECURSE CC_TEXT_INPUT_NODE_SOURCES
+        "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/CCTextInputNode.cpp"
+    )
+
+    set(CC_TEXT_INPUT_MENU_HEADER
+        "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/CCTextInputMenu.hpp"
+    )
+
+    if(CC_TEXT_INPUT_NODE_SOURCES AND EXISTS "${CC_TEXT_INPUT_MENU_HEADER}")
+        foreach(SOURCE_FILE IN LISTS CC_TEXT_INPUT_NODE_SOURCES)
+            set_source_files_properties(
+                "${SOURCE_FILE}"
+                TARGET_DIRECTORY GeodeBindings
+                PROPERTIES COMPILE_OPTIONS "-include;${CC_TEXT_INPUT_MENU_HEADER}"
+            )
+        endforeach()
+        message(STATUS "Applied CCTextInputNode CCTextInputMenu workaround.")
+    else()
+        message(WARNING "CCTextInputNode workaround could not find its source or header.")
+    endif()
+
     # AchievementNotifier.cpp - AchievementBar
     file(GLOB_RECURSE ACHIEVEMENT_NOTIFIER_SOURCES
         "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/AchievementNotifier.cpp"
