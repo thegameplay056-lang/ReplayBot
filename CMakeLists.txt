@@ -83,11 +83,13 @@ if(TARGET GeodeBindings)
         message(FATAL_ERROR "Missing Cocos aggregate header: ${CCOS2D_AGGREGATE_HEADER}")
     endif()
 
+    # SHELL: preserves each -include/header pair; CMake otherwise de-duplicates
+    # repeated -include flags and accidentally passes later headers as source files.
     target_compile_options(GeodeBindings PRIVATE
-        -include vector
-        -include "${GEODE_SDK}/loader/include/Geode/DefaultInclude.hpp"
-        -include "${CC_PLATFORM_MACROS_HEADER}"
-        -include "${CCOS2D_AGGREGATE_HEADER}"
+        "SHELL:-include vector"
+        "SHELL:-include ${GEODE_SDK}/loader/include/Geode/DefaultInclude.hpp"
+        "SHELL:-include ${CC_PLATFORM_MACROS_HEADER}"
+        "SHELL:-include ${CCOS2D_AGGREGATE_HEADER}"
     )
 
     # TulipHook's AbstractType::from uses a conditional expression containing
