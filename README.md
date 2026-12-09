@@ -1,6 +1,6 @@
 # Replay Bot
 
-A cross-platform Geometry Dash Geode mod project for instant gameplay clips.
+A Geometry Dash Geode mod project for instant gameplay clips.
 
 ## Planned behavior
 
@@ -12,21 +12,20 @@ A cross-platform Geometry Dash Geode mod project for instant gameplay clips.
 
 ## Target platforms
 
-- Windows
-- macOS (Intel and Apple Silicon, subject to the installed Geode/game build)
-- Android
-- Linux where supported by Geode
+- macOS
+- Android 64-bit
 
-iOS is intentionally not a build target.
+Windows support is deferred and may be added in a future release. iOS is not a target.
 
 ## Current status
 
-This is the initial Geode project scaffold. It only logs that Replay Bot loaded.
-It does **not** record video or audio yet. Capture APIs differ by operating system,
-so those implementations will be added behind a shared interface and tested per
-platform rather than pretending one backend works everywhere.
+This is the initial Geode project scaffold. It currently logs that Replay Bot loaded
+and checks the ReplayBot API capability flags. It does **not** record video or audio:
+the API is still a scaffold and all capture capabilities are currently unavailable.
+The rolling buffer, capture backends, and clip export still need to be implemented.
 
 ## Build
 
-Use the Geode SDK version matching the Geode installation you are targeting.
-The GitHub Actions workflow uses `geode-sdk/build-geode-mod@main`.
+GitHub Actions builds the macOS and Android 64-bit targets using
+geode-sdk/build-geode-mod@main. The workflow combines successful platform builds
+into a .geode package artifact.
