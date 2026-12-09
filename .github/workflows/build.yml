@@ -14,8 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - name: macOS
-            os: macos-latest
+          - name: macOS (Intel x86_64)
+            os: macos-15-intel
             target: MacOS
           - name: Android 64-bit
             os: ubuntu-latest
@@ -32,6 +32,12 @@ jobs:
           repository: thegameplay056-lang/ReplayBot-API
           ref: main
           path: ReplayBot-API
+
+      - name: Verify macOS build architecture
+        if: matrix.config.target == 'MacOS'
+        run: |
+          uname -m
+          test "$(uname -m)" = "x86_64"
 
       - name: Build Geode mod
         uses: geode-sdk/build-geode-mod@main
