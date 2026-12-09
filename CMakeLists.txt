@@ -444,6 +444,29 @@ if(TARGET GeodeBindings)
         message(WARNING "CreateParticlePopup workaround could not find its source or header.")
     endif()
 
+
+    # DailyLevelPage.cpp - DailyLevelNode
+    file(GLOB_RECURSE DAILY_LEVEL_PAGE_SOURCES
+        "${CMAKE_BINARY_DIR}/_deps/bindings-src/bindings/*/inline/DailyLevelPage.cpp"
+    )
+
+    set(DAILY_LEVEL_NODE_HEADER
+        "${CMAKE_BINARY_DIR}/bindings/bindings/Geode/binding/DailyLevelNode.hpp"
+    )
+
+    if(DAILY_LEVEL_PAGE_SOURCES AND EXISTS "${DAILY_LEVEL_NODE_HEADER}")
+        foreach(SOURCE_FILE IN LISTS DAILY_LEVEL_PAGE_SOURCES)
+            set_source_files_properties(
+                "${SOURCE_FILE}"
+                TARGET_DIRECTORY GeodeBindings
+                PROPERTIES COMPILE_OPTIONS "-include;${DAILY_LEVEL_NODE_HEADER}"
+            )
+        endforeach()
+        message(STATUS "Applied DailyLevelPage DailyLevelNode workaround.")
+    else()
+        message(WARNING "DailyLevelPage workaround could not find its source or header.")
+    endif()
+
 else()
     message(WARNING "GeodeBindings target was not found.")
 endif()
