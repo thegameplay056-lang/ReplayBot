@@ -1,3 +1,6 @@
+# HEADS UP!
+Before you download this, Make sure to get the API at https://github.com/thegameplay056-lang/ReplayBot-api
+
 # Replay Bot
 
 A Geometry Dash Geode mod project for instant gameplay clips.
